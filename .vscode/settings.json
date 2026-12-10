@@ -1,0 +1,7 @@
+{
+  "files.exclude": {
+    ".claude": true,
+    "node_modules": true,
+    ".netlify": true
+  }
+}
