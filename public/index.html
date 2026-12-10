@@ -20,7 +20,6 @@
     <meta name="twitter:description" content="Aiuto sportivi amatoriali e agonisti a sviluppare forza e resistenza con programmi personalizzati e lezioni individuali." />
     <meta name="twitter:image" content="https://wts-demo-linktree.netlify.app/assets/hero-runner.png" />
     <meta name="twitter:image:alt" content="Atleta in corsa sotto il cielo azzurro, banner di Saverio Lafronza Fitness Coaching" />
-    <link rel="preconnect" href="https://images.unsplash.com" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -297,7 +296,19 @@
           <span id="modal-duration"></span>
           <span id="modal-support"></span>
         </div>
-        <a class="primary-cta modal-cta" href="mailto:info@saveriolafronza.it">
+        <div class="modal-purchase" id="modal-purchase" hidden>
+          <p class="modal-price" id="modal-price"></p>
+          <button class="primary-cta modal-cta" type="button" id="modal-buy">
+            <span class="modal-buy-label">Acquista ora</span>
+            <svg class="icon-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M5 12h14" />
+              <path d="m13 6 6 6-6 6" />
+            </svg>
+          </button>
+          <p class="modal-secure">Pagamento sicuro gestito da Stripe</p>
+          <p class="modal-error" id="modal-error" role="alert" hidden></p>
+        </div>
+        <a class="primary-cta modal-cta" id="modal-info" href="mailto:info@saveriolafronza.it">
           Richiedi informazioni
           <svg class="icon-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M5 12h14" />

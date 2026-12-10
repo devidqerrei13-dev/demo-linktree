@@ -178,3 +178,120 @@ if (modal) {
   });
 }
 
+
+// ---------------------------------------------------------------------------
+// Stripe Checkout
+// Prices come from Stripe via /api/plans; a plan with no active price in
+// Stripe simply shows the "request info" button only.
+// ---------------------------------------------------------------------------
+const modalPurchase = document.querySelector("#modal-purchase");
+const modalPrice = document.querySelector("#modal-price");
+const modalBuy = document.querySelector("#modal-buy");
+const modalBuyLabel = modalBuy?.querySelector(".modal-buy-label");
+const modalError = document.querySelector("#modal-error");
+const modalInfo = document.querySelector("#modal-info");
+let activePlanKey = null;
+
+const plansRequest = fetch("/api/plans", { headers: { Accept: "application/json" } })
+  .then((response) => (response.ok ? response.json() : { plans: {} }))
+  .then((data) => data.plans ?? {})
+  .catch(() => ({}));
+
+const intervalLabels = {
+  day: ["al giorno", "ogni %n giorni"],
+  week: ["a settimana", "ogni %n settimane"],
+  month: ["al mese", "ogni %n mesi"],
+  year: ["all'anno", "ogni %n anni"],
+};
+
+function formatPlanPrice(price) {
+  const amount = new Intl.NumberFormat(currentLanguage, {
+    style: "currency",
+    currency: price.currency.toUpperCase(),
+  }).format(price.amount / 100);
+
+  if (!price.interval) {
+    return amount;
+  }
+
+  const [single, multiple] = intervalLabels[price.interval] ?? [];
+  if (!single) {
+    return amount;
+  }
+  return price.intervalCount > 1
+    ? `${amount} ${translate(multiple).replace("%n", price.intervalCount)}`
+    : `${amount} ${translate(single)}`;
+}
+
+function setBuyLoading(isLoading) {
+  modalBuy.disabled = isLoading;
+  modalBuy.setAttribute("aria-busy", String(isLoading));
+  modalBuyLabel.textContent = translate(isLoading ? "Reindirizzamento al pagamento…" : "Acquista ora");
+}
+
+async function renderPurchase(planKey) {
+  activePlanKey = planKey;
+  modalPurchase.hidden = true;
+  modalError.hidden = true;
+  modalInfo.classList.remove("secondary-action");
+  setBuyLoading(false);
+
+  const plans = await plansRequest;
+  const price = plans[planKey];
+  if (activePlanKey !== planKey || !price || price.amount == null) {
+    return;
+  }
+
+  modalPrice.textContent = formatPlanPrice(price);
+  modalPurchase.hidden = false;
+  modalInfo.classList.add("secondary-action");
+}
+
+async function startCheckout() {
+  if (!activePlanKey) {
+    return;
+  }
+  setBuyLoading(true);
+  modalError.hidden = true;
+
+  try {
+    const response = await fetch("/api/checkout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ plan: activePlanKey, locale: currentLanguage }),
+    });
+    const data = await response.json().catch(() => ({}));
+    const url = data.url ? new URL(data.url) : null;
+    if (!response.ok || !url || url.protocol !== "https:" || url.hostname !== "checkout.stripe.com") {
+      throw new Error(data.error || "checkout_failed");
+    }
+    window.location.assign(url.href);
+  } catch {
+    setBuyLoading(false);
+    modalError.textContent = translate("Non è stato possibile avviare il pagamento. Riprova o contattami.");
+    modalError.hidden = false;
+  }
+}
+
+modalBuy?.addEventListener("click", startCheckout);
+
+document.querySelectorAll("[data-plan]").forEach((button) => {
+  button.addEventListener("click", () => renderPurchase(button.dataset.plan));
+});
+
+// Restore the button if the user comes back with the browser's back button.
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted && modalBuy) {
+    setBuyLoading(false);
+  }
+});
+
+const pageParams = new URLSearchParams(window.location.search);
+if (pageParams.get("checkout") === "annullato") {
+  const notice = document.createElement("p");
+  notice.className = "checkout-notice";
+  notice.setAttribute("role", "status");
+  notice.textContent = translate("Pagamento annullato: nessun addebito è stato effettuato.");
+  document.querySelector("#servizi")?.prepend(notice);
+  history.replaceState(null, "", window.location.pathname + window.location.hash);
+}

@@ -77,6 +77,19 @@ Check ravvicinati con feedback dettagliato e tracciamento continuo|Frequent revi
 Supporto prioritario per mantenere costanza, focus e direzione|Priority support to keep you consistent, focused and on track|Apoyo prioritario para mantener la constancia, el enfoque y el rumbo|Vorrangige Betreuung, damit du konzentriert und konsequent dein Ziel verfolgst|Accompagnement prioritaire pour rester régulier, concentré et garder le cap
 Durata consigliata: 12+ settimane|Recommended duration: 12+ weeks|Duración recomendada: 12 semanas o más|Empfohlene Dauer: ab 12 Wochen|Durée conseillée : 12 semaines ou plus
 Supporto: prioritario e continuativo|Support: priority and ongoing|Apoyo: prioritario y continuo|Betreuung: vorrangig und kontinuierlich|Suivi : prioritaire et continu
+Acquista ora|Buy now|Comprar ahora|Jetzt kaufen|Acheter maintenant
+Pagamento sicuro gestito da Stripe|Secure payment handled by Stripe|Pago seguro gestionado por Stripe|Sichere Zahlung über Stripe|Paiement sécurisé géré par Stripe
+Reindirizzamento al pagamento…|Redirecting to payment…|Redirigiendo al pago…|Weiterleitung zur Zahlung…|Redirection vers le paiement…
+Non è stato possibile avviare il pagamento. Riprova o contattami.|We couldn’t start the payment. Please try again or get in touch.|No se ha podido iniciar el pago. Inténtalo de nuevo o contáctame.|Die Zahlung konnte nicht gestartet werden. Bitte versuche es erneut oder kontaktiere mich.|Impossible de lancer le paiement. Réessaie ou contacte-moi.
+Pagamento annullato: nessun addebito è stato effettuato.|Payment cancelled: you haven’t been charged.|Pago cancelado: no se ha realizado ningún cargo.|Zahlung abgebrochen: Es wurde nichts abgebucht.|Paiement annulé : aucun montant n’a été débité.
+al mese|per month|al mes|pro Monat|par mois
+a settimana|per week|a la semana|pro Woche|par semaine
+all'anno|per year|al año|pro Jahr|par an
+al giorno|per day|al día|pro Tag|par jour
+ogni %n mesi|every %n months|cada %n meses|alle %n Monate|tous les %n mois
+ogni %n settimane|every %n weeks|cada %n semanas|alle %n Wochen|toutes les %n semaines
+ogni %n anni|every %n years|cada %n años|alle %n Jahre|tous les %n ans
+ogni %n giorni|every %n days|cada %n días|alle %n Tage|tous les %n jours
 `.trim().split('\n').map(line => { const fields = line.trim().split('|'); return [fields[0], fields]; }));
 
 const languageCodes = ['it','en','es','de','fr'];
